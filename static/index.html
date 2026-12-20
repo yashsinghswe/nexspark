@@ -2438,7 +2438,7 @@ const hasResume=j=>j.status==="ready"||j.status!=="scored"&&(
   (["applied","interview","rejected","skip"].includes(j.status)&&tier(j)!=="C")||
   !!(j.cover_note||j.outreach||j.diff?.length||j.warnings?.length));
 function listingURL(url){
-  try{const u=new URL(url);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}
+  try{const u=new URL(url);return ["http:","https:","mailto:"].includes(u.protocol)?u.href:""}catch{return ""}
 }
 const infHidden=new Set(); // dismissed warnings come back after a refresh or leaving the page
 function inferredNote(j){
@@ -2544,7 +2544,7 @@ function openAddJob(){
     ${fieldH("Company",'<input id="ajCompany" required autocomplete="off">')}
     ${fieldH("Location",'<input id="ajLocation" autocomplete="off">')}
     ${fieldH("Job Link",'<input id="ajUrl" type="url" autocomplete="off" placeholder="https://">')}
-    ${fieldH("Apply Link",'<input id="ajApply" type="url" autocomplete="off" placeholder="https://">')}
+    ${fieldH("Apply Link",'<input id="ajApply" autocomplete="off" placeholder="https:// or email">')}
     ${fieldH("Company Website",'<input id="ajSite" type="url" autocomplete="off" placeholder="https://">')}
     <div class="ajfull">${fieldH("Job Description",'<textarea id="ajDesc" rows="7" required></textarea>')}</div>
     <p class="m ajfull" id="ajMsg" role="status"></p></form>`,
@@ -2556,7 +2556,7 @@ async function addJob(){
   go.disabled=true;go.textContent="Adding…";msg.textContent="";
   try{
     const r=await api("/api/jobs/add",{title:v("ajTitle"),company:v("ajCompany"),location:v("ajLocation"),url:v("ajUrl"),
-      apply_url:v("ajApply"),company_url:v("ajSite"),description:v("ajDesc")});
+      apply_url:v("ajApply").replace(/^(?!mailto:)([^\s@/:]+@[^\s@/]+\.[^\s@/]+)$/i,"mailto:$1"),company_url:v("ajSite"),description:v("ajDesc")});
     if(!r.ok){msg.textContent=r.msg||"Couldn’t add this job.";go.disabled=false;go.textContent="Add Job";return}
     go.textContent="Writing Resume…";
     let st={running:true};
@@ -2733,8 +2733,8 @@ function tog(k){
 function jobLinks(j){
   const L=j.links||{},li=listingURL(j.url),a=[];
   const LI='<svg class="wn lilogo" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>';
-  const link=(u,icon,label,tip)=>{try{const x=new URL(u);if(!/^https?:$/.test(x.protocol))return""}catch{return""}return `<a class="jlink pmeta" href="${e(u)}" target="_blank" rel="noopener noreferrer"${tip?` title="${e(tip)}"`:""}>${icon==="li"?LI:ic(icon)}${e(label)}${ic("ext")}</a>`};
-  if(L.company_url)a.push(link(L.company_url,"li","LinkedIn"));
+  const link=(u,icon,label,tip)=>{try{const x=new URL(u);if(!/^(https?|mailto):$/.test(x.protocol))return"";if(x.protocol==="mailto:"){icon="mail";label=decodeURIComponent(x.pathname)}}catch{return""}return `<a class="jlink pmeta" href="${e(u)}" target="_blank" rel="noopener noreferrer"${tip?` title="${e(tip)}"`:""}>${icon==="li"?LI:ic(icon)}${e(label)}${ic("ext")}</a>`};
+  if(L.company_url)a.push(j.source==="added"?link(L.company_url,"globe","Company Website"):link(L.company_url,"li","LinkedIn"));
   if(L.apply_url&&L.apply_url!==j.url&&!/linkedin\.com/.test(L.apply_url))a.push(link(L.apply_url,"globe","Employer Site"));
   if(L.poster_url)a.push(link(L.poster_url,"admin",L.poster||"Job Poster","Posted by"));
   return a.length?`<div class="jlinks">${a.join("")}</div>`:"";

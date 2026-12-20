@@ -1867,6 +1867,8 @@ def add_job():
     if not (read_json(home / "master_resume.json", {}) or {}).get("experience"):
         return jsonify(ok=False, msg="Upload your resume first."), 400
     jid = "m" + hashlib.sha1(f"{f['company']}|{f['title']}|{f['url']}|{time.time()}".encode()).hexdigest()[:11]
+    if re.fullmatch(r"[^\s@/:]+@[^\s@/]+\.[^\s@/]+", f["apply_url"]):  # a bare email address means apply by email
+        f["apply_url"] = "mailto:" + f["apply_url"]
     links = {k: f[k] for k in ("apply_url", "company_url") if f[k]}
     d = udb()
     d.execute("insert into jobs(id,url,title,company,location,source,posted,description,status,links) "

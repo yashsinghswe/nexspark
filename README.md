@@ -314,3 +314,7 @@ Resume page; their own AI key converts it, and they review it before searching.
 
 **Invite emails:** set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` and `PUBLIC_URL`
 (your site's address, used in the link). Without SMTP settings the app shows the link for you to send.
+
+---
+
+© 2026 Yash Singh. All rights reserved. Shared for review only; no license is granted to copy, modify or redistribute this code.
