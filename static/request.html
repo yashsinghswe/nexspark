@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<title>Request Access · nexSpark</title>
+<script>try{if(localStorage.theme==="light")document.documentElement.dataset.theme="light"}catch{}</script>
+<link rel="stylesheet" href="/static/auth.css?v=9">
+<script src="/static/titlecase.js?v=4" defer></script>
+</head>
+<body>
+<main class="auth">
+ <section class="form-side">
+  <div class="brand">
+   <a class="home" href="https://nexspark.in/" aria-label="nexSpark home"><img class="logo" src="/static/logo.svg" alt=""><span class="wm"><span><svg class="wn" viewBox="0 0 8.4 10"><path d="M1.2 9.05V4.2a3 3 0 016 0v4.85"/></svg>ex</span>Spark</span></a>
+   <button class="iconbtn" id="theme" title="Switch light or dark mode" aria-label="Switch light or dark mode">
+    <svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    <svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+   </button>
+  </div>
+  <form class="card" id="f" novalidate>
+    <h1>Request Access</h1>
+    <p class="m">nexSpark is invite-only for now. Tell us a little about yourself and we’ll get back to you by email.</p>
+    <div class="names"><div><label for="nm">First name <span class="req" aria-hidden="true">*</span></label><input id="nm" autocomplete="given-name" maxlength="60" required></div>
+    <div><label for="nm2">Last name <span class="req" aria-hidden="true">*</span></label><input id="nm2" autocomplete="family-name" maxlength="60" required></div></div>
+    <label for="em">Email address <span class="req" aria-hidden="true">*</span></label><input id="em" type="email" autocomplete="email" maxlength="200" required>
+    <label for="ln">LinkedIn or portfolio <span class="m">· optional</span></label><input id="ln" type="url" inputmode="url" placeholder="https://linkedin.com/in/…" maxlength="300">
+    <label for="why">Tell us about your job search <span class="req" aria-hidden="true">*</span></label>
+    <textarea id="why" rows="5" maxlength="2000" required placeholder="The roles you’re aiming for, where you are in your search and what’s been hardest so far."></textarea>
+    <p class="hint m" id="whyhint">Minimum 20 characters</p>
+    <label for="cv">Your resume <span class="req" aria-hidden="true">*</span> <span class="m">· PDF or Word, up to 5 MB</span></label>
+    <label class="drop" id="dropzone" for="cv">
+      <input id="cv" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V4m-5 5 5-5 5 5M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+      <span id="cvname">Upload Your Resume</span>
+    </label>
+    <input id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <div class="err" id="msg" role="alert"></div>
+    <button class="btn primary p" type="submit" disabled>Send Request<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+    <p class="small legal">By sending, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+    <p class="small">Already invited? <a href="/login">Log in</a></p>
+  </form>
+  <div class="card" id="done" role="status" hidden><h1>Request sent</h1><p class="m">Thanks. We read every request and will reply by email, usually within a few days.</p><a class="btn primary p" href="https://nexspark.in/">Back to nexSpark</a></div>
+ </section>
+ <section class="art">
+  <div class="orbit" aria-hidden="true"></div>
+  <div class="paper" aria-hidden="true">
+   <div class="sheet"><div><span></span><i></i></div><b></b><i></i><i></i><b></b><i></i><i></i></div>
+   <div class="seal"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></div>
+  </div>
+  <h2>By invitation only</h2>
+  <p>We’re letting people in a few at a time so every member gets matches and resumes that are worth reading.</p>
+ </section>
+</main>
+<script>
+// A light ribbon woven from curves. Stretches to the available width, no external artwork.
+function sky(id) {
+  let lines="",stars="";
+  for(let i=0;i<35;i++) {
+    const t=i/34;
+    lines+='<path d="M-10 '+(138-65*t)+' C220 '+(73+82*t)+' 270 '+(5+169*t)+' 505 '+(52+24*t)+' S760 '+(171-211*t)+' 1010 '+(-20+129*t)+'" opacity="'+(.18+.45*Math.pow(Math.cos(t*4),2))+'"/>';
+  }
+  for(let i=1;i<=88;i++){
+    const x=130+((i*327.1)%873),y=7+((i*i*21.9)%134);
+    stars+='<circle cx="'+x+'" cy="'+y+'" r="'+(.42+.5*(i%6)/6)+'" opacity="'+(.18+(i%5)/11)+'"/>';
+  }
+  for(const [x,y,r] of [[389,38,4],[676,62,6],[740,24,3],[927,43,5],[526,96,2.8]]){
+    stars+='<path transform="translate('+x+' '+y+') scale('+r+')" d="M0-1Q.04-.06 .8 0Q.04 .06 0 1Q-.04 .06-.8 0Q-.04-.06 0-1"/>';
+  }
+  return '<svg aria-hidden="true" viewBox="0 0 1000 150" preserveAspectRatio="none" class="sky"><defs><linearGradient id="'+id+'"><stop stop-color="var(--wave)" stop-opacity="0"/><stop offset=".37" stop-color="var(--wave)" stop-opacity=".38"/><stop offset=".65" stop-color="var(--wave)"/><stop offset=".86" stop-color="var(--star)" stop-opacity=".67"/><stop offset="1" stop-color="var(--wave)"/></linearGradient></defs><g fill="none" stroke="url(#'+id+')" stroke-width=".75">'+lines+'</g><g fill="var(--star)">'+stars+'</g></svg>';
+}
+
+document.querySelector(".art").insertAdjacentHTML("afterbegin",sky("authRibbon"));
+document.getElementById("theme").onclick=()=>{
+  const root=document.documentElement;
+  root.dataset.theme=root.dataset.theme==="light"?"dark":"light";
+  try{localStorage.theme=root.dataset.theme}catch{}
+};
+for(const b of document.querySelectorAll(".eye"))b.onclick=()=>{
+  const field=document.getElementById(b.getAttribute("aria-controls"));
+  field.type=field.type==="password"?"text":"password";
+  b.setAttribute("aria-pressed",field.type==="text");
+};
+const f=document.getElementById("f"),msg=document.getElementById("msg"),v=id=>document.getElementById(id).value.trim();
+const cv=document.getElementById("cv"),send=f.querySelector('[type=submit]'),cvname=document.getElementById("cvname");
+function pick(){
+ const file=cv.files[0];msg.textContent="";
+ const ok=file&&/\.(pdf|docx?)$/i.test(file.name)&&file.size<=5*1024*1024;
+ if(file&&!ok){msg.textContent="Upload a PDF or Word resume under 5 MB";cv.value=""}
+ check();
+ document.getElementById("dropzone").classList.toggle("has",!!ok);
+ cvname.textContent=ok?file.name:"Upload Your Resume";
+}
+function check(){const file=cv.files[0];
+ send.disabled=!(file&&v("nm")&&v("nm2")&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("em"))&&v("why").length>=20)}
+cv.onchange=pick;for(const id of ["nm","nm2","em","why"])document.getElementById(id).addEventListener("input",check);
+f.onsubmit=async ev=>{ev.preventDefault();msg.textContent="";
+ if(!cv.files[0]){msg.textContent="Upload your resume first";return}
+ if(!v("nm")||!v("nm2")||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("em"))){msg.textContent="Enter your first name, last name and a valid email";return}
+ if(v("why").length<20){msg.textContent="Tell us a little more about your job search (a sentence or two)";return}
+ const label=send.innerHTML;send.disabled=true;send.innerHTML='<i class="spin"></i> Sending…';
+ const fd=new FormData();fd.append("resume",cv.files[0]);
+ fd.append("name",v("nm")+" "+v("nm2"));fd.append("first",v("nm"));fd.append("last",v("nm2"));
+ for(const [k,id] of [["email","em"],["link","ln"],["reason","why"],["website","website"]])fd.append(k,v(id));
+ const r=await fetch("/api/request-access",{method:"POST",headers:{"X-Requested-With":"jobagent"},body:fd}).then(x=>x.json()).catch(()=>({msg:"Could not reach the server. Try again."}));
+ if(r.ok){f.hidden=true;document.getElementById("done").hidden=false}else{msg.textContent=r.msg||"Could not send the request";send.disabled=false;send.innerHTML=label}};
+</script>
+</body>
+</html>

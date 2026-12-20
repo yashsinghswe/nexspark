@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<title>Welcome back · nexSpark</title>
+<script>try{if(localStorage.theme==="light")document.documentElement.dataset.theme="light"}catch{}</script>
+<link rel="stylesheet" href="/static/auth.css?v=9">
+<script src="/static/titlecase.js?v=4" defer></script>
+</head>
+<body>
+<main class="auth">
+ <section class="form-side">
+  <div class="brand">
+   <a class="home" href="https://nexspark.in/" aria-label="nexSpark home"><img class="logo" src="/static/logo.svg" alt=""><span class="wm"><span><svg class="wn" viewBox="0 0 8.4 10"><path d="M1.2 9.05V4.2a3 3 0 016 0v4.85"/></svg>ex</span>Spark</span></a>
+   <button class="iconbtn" id="theme" title="Switch light or dark mode" aria-label="Switch light or dark mode">
+    <svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    <svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+   </button>
+  </div>
+  
+  <form class="card" id="f" >
+    <h1>Welcome back</h1>
+    <p class="m">Log in to review your job matches.</p>
+    
+    <label for="em">Email address</label><input id="em" name="email" placeholder="you@example.com" type="email" autocomplete="username" required autofocus>
+    <div class="lblrow"><label for="pw">Password</label><a href="#forgot" id="toForgot" class="small-link">Forgot Password?</a></div>
+    <div class="pass">
+      <input id="pw" name="password" type="password" autocomplete="current-password"  required>
+      <button type="button" class="iconbtn eye" aria-label="Show password" aria-pressed="false" aria-controls="pw">
+       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <div class="err" id="msg" role="alert"></div>
+    <button class="btn primary p" type="submit">Log in<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+    <p class="small">No invitation yet? <a href="/contact">Ask to join</a></p>
+    <p class="small legal"><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+  </form>
+  <form class="card" id="ff" hidden>
+    <h1>Reset your password</h1>
+    <p class="m">Enter your account email and we’ll send you a link to choose a new password.</p>
+    <label for="fem">Email address</label><input id="fem" placeholder="you@example.com" type="email" autocomplete="username" required>
+    <div class="err" id="fmsg" role="alert"></div>
+    <div class="ok" id="fok" role="status" hidden></div>
+    <button class="btn primary p" type="submit">Send reset link<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+    <p class="small"><a href="#" id="toLogin">Back to Log In</a></p>
+  </form>
+ </section>
+ <section class="art">
+  <div class="orbit" aria-hidden="true"></div>
+  <div class="paper" aria-hidden="true">
+   <div class="sheet"><div><span></span><i></i></div><b></b><i></i><i></i><b></b><i></i><i></i></div>
+   <div class="seal"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></div>
+  </div>
+  <h2>A resume for each good match</h2>
+  <p>See how your experience fits each role, review the suggested changes and apply when you’re ready.</p>
+ </section>
+</main>
+<script>
+// A light ribbon woven from curves. Stretches to the available width, no external artwork.
+function sky(id) {
+  let lines="",stars="";
+  for(let i=0;i<35;i++) {
+    const t=i/34;
+    lines+='<path d="M-10 '+(138-65*t)+' C220 '+(73+82*t)+' 270 '+(5+169*t)+' 505 '+(52+24*t)+' S760 '+(171-211*t)+' 1010 '+(-20+129*t)+'" opacity="'+(.18+.45*Math.pow(Math.cos(t*4),2))+'"/>';
+  }
+  for(let i=1;i<=88;i++){
+    const x=130+((i*327.1)%873),y=7+((i*i*21.9)%134);
+    stars+='<circle cx="'+x+'" cy="'+y+'" r="'+(.42+.5*(i%6)/6)+'" opacity="'+(.18+(i%5)/11)+'"/>';
+  }
+  for(const [x,y,r] of [[389,38,4],[676,62,6],[740,24,3],[927,43,5],[526,96,2.8]]){
+    stars+='<path transform="translate('+x+' '+y+') scale('+r+')" d="M0-1Q.04-.06 .8 0Q.04 .06 0 1Q-.04 .06-.8 0Q-.04-.06 0-1"/>';
+  }
+  return '<svg aria-hidden="true" viewBox="0 0 1000 150" preserveAspectRatio="none" class="sky"><defs><linearGradient id="'+id+'"><stop stop-color="var(--wave)" stop-opacity="0"/><stop offset=".37" stop-color="var(--wave)" stop-opacity=".38"/><stop offset=".65" stop-color="var(--wave)"/><stop offset=".86" stop-color="var(--star)" stop-opacity=".67"/><stop offset="1" stop-color="var(--wave)"/></linearGradient></defs><g fill="none" stroke="url(#'+id+')" stroke-width=".75">'+lines+'</g><g fill="var(--star)">'+stars+'</g></svg>';
+}
+
+document.querySelector(".art").insertAdjacentHTML("afterbegin",sky("authRibbon"));
+document.getElementById("theme").onclick=()=>{
+  const root=document.documentElement;
+  root.dataset.theme=root.dataset.theme==="light"?"dark":"light";
+  try{localStorage.theme=root.dataset.theme}catch{}
+};
+for(const b of document.querySelectorAll(".eye"))b.onclick=()=>{
+  const field=document.getElementById(b.getAttribute("aria-controls"));
+  field.type=field.type==="password"?"text":"password";
+  b.setAttribute("aria-pressed",field.type==="text");
+};
+const f=document.getElementById("f"),pw=document.getElementById("pw"),em=document.getElementById("em"),msg=document.getElementById("msg");
+async function savePw(id,pw,name){  // ask the browser to offer "Save password?" (sign-in happens in the background)
+ try{if(window.PasswordCredential&&navigator.credentials)await navigator.credentials.store(new PasswordCredential({id,password:pw,name:name||id}))}catch{}}
+document.getElementById("f").onsubmit=async ev=>{ev.preventDefault();const b=f.querySelector('[type=submit]'),label=b.innerHTML;
+  msg.textContent="";b.disabled=true;b.innerHTML='<i class="spin"></i> Please wait…';
+ const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"jobagent"},
+  body:JSON.stringify({email:em.value,password:pw.value})}).then(x=>x.json()).catch(()=>({msg:"Could not reach the server"}));
+ if(r.ok){await savePw(document.getElementById("em").value.trim(),document.getElementById("pw").value);location.href="/"}else{msg.textContent=r.msg||"Login failed";b.disabled=false;b.innerHTML=label}};
+
+const ff=document.getElementById("ff"),fem=document.getElementById("fem"),fmsg=document.getElementById("fmsg"),fok=document.getElementById("fok");
+function showForgot(on){f.hidden=on;ff.hidden=!on;if(on){fem.value=em.value;fok.hidden=true;fmsg.textContent="";fem.focus()}else em.focus()}
+document.getElementById("toForgot").onclick=e=>{e.preventDefault();history.replaceState(null,"","#forgot");showForgot(true)};
+document.getElementById("toLogin").onclick=e=>{e.preventDefault();history.replaceState(null,"",location.pathname);showForgot(false)};
+if(location.hash==="#forgot")showForgot(true);
+ff.onsubmit=async ev=>{ev.preventDefault();const b=ff.querySelector('[type=submit]'),label=b.innerHTML;
+ fmsg.textContent="";fok.hidden=true;b.disabled=true;b.innerHTML='<i class="spin"></i> Sending…';
+ const r=await fetch("/api/forgot",{method:"POST",headers:{"Content-Type":"application/json","X-Requested-With":"jobagent"},
+  body:JSON.stringify({email:fem.value})}).then(x=>x.json()).catch(()=>({msg:"Could not reach the server"}));
+ b.disabled=false;b.innerHTML=label;
+ if(r.ok){fok.textContent=r.msg+" Check your spam folder if it doesn’t arrive.";fok.hidden=false}else fmsg.textContent=r.msg||"Something went wrong"};
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+apify-client
+openai
+requests
+pyyaml
+python-dotenv
+python-docx
+flask
+gunicorn
+pypdf
+Werkzeug
+cryptography
+reportlab

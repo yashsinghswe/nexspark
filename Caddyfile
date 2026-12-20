@@ -1,0 +1,26 @@
+# Landing page: nexspark.in (www forwards to it). Everything else lives on app.nexspark.in.
+nexspark.in {
+	@landing path / /static/* /privacy /terms
+	handle @landing {
+		rewrite / /static/landing.html
+		rewrite /privacy /static/privacy.html
+		rewrite /terms /static/terms.html
+		reverse_proxy app:8000
+	}
+	handle {
+		redir https://app.nexspark.in{uri} 302
+	}
+}
+
+www.nexspark.in {
+	redir https://nexspark.in{uri} 301
+}
+
+# The product
+app.nexspark.in {
+	encode zstd gzip
+	reverse_proxy app:8000
+	request_body {
+		max_size 10MB
+	}
+}

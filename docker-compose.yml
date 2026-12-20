@@ -1,0 +1,23 @@
+# nexSpark on one server: the app plus Caddy for automatic HTTPS.
+# Usage on the server:  docker compose up -d --build
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      JOBAGENT_DATA: /data
+      COOKIE_SECURE: "1"
+    volumes:
+      - ./data:/data          # accounts, resumes, keys, jobs: back this folder up
+      - ./:/app:ro            # live code: page changes apply instantly, Python changes need a quick restart
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [app]
+volumes:
+  caddy_data:

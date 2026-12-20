@@ -1,0 +1,128 @@
+/* NexSpark design tokens and shared components. Used by the app, login and sign-up pages.
+   Dark, quiet, precise: near-black layers, hairline borders, Inter Variable, fast ease-out motion. */
+@font-face{font-family:"Inter";src:url(/static/fonts/InterVariable.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url(/static/fonts/InterVariable-Italic.woff2) format("woff2");font-weight:100 900;font-style:italic;font-display:swap}
+/* Inter is bundled with NexSpark. All shared surfaces and controls use these roles. */
+:root {
+  color-scheme:dark;
+  --bg:#000000; --rail:#0b0b0b; --surface:#0d0d0d; --sub:#151515; --raise:#1c1c1c;
+  --line:#1f1f1f; --line2:#2c2c2c; --edge:#6a6a6a; --glass:#0d0d0df2;
+  --text:#f5f5f5; --text2:#d4d4d4; --muted:#999999; --faint:#6e6e6e;
+  --brand:#e5212e; --brand-h:#ff3b47; --accent:#ff5a63; --spark:#ff4a55; --link:#ff6b73;
+  --brand-50:#ffffff0d; --brand-100:#ffffff17; --selected:#171717; --focus:#ff4a55;
+  --ok:#2ee59d; --ok-50:#2ee59d1f; --warn:#f2994a; --warn-50:#f2994a1a;
+  --bad:#eb5757; --bad-50:#eb57571a; --info:#4ea7fc; --info-50:#4ea7fc1a;
+  --wave:#e5212e; --star:#e6e6e6; --haze:#00000000;
+  --sh:0 1px 2px #0002; --sh2:0 14px 54px #0006,0 3px 10px #0002;
+  --r:999px; --r2:20px; --pill:999px;
+  --xs:12px; --sm:13px; --base:14px; --md:16px; --lg:20px; --xl:30px;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:20px; --s6:24px; --s8:32px;
+  --w-medium:510; --w-semi:590; --w-bold:680;
+  --quick:130ms; --regular:220ms; --ease:cubic-bezier(.2,.8,.2,1);
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#f7f8f8; --rail:#ffffff; --surface:#ffffff; --sub:#f4f5f8; --raise:#eceef1;
+  --line:#e6e6e6; --line2:#d9dbe0; --edge:#8a8f98; --glass:#fffffff5;
+  --text:#0f1011; --text2:#3c4149; --muted:#6b6f76; --faint:#8a8f98;
+  --brand:#d0131f; --brand-h:#b00f1a; --accent:#c0121d; --spark:#d0131f; --link:#c0121d;
+  --brand-50:#0000000a; --brand-100:#00000012; --selected:#f2f2f2; --focus:#d0131f;
+  --ok:#0f8a5f; --ok-50:#e3f6ee; --warn:#b5600f; --warn-50:#fdf0e3;
+  --bad:#c93535; --bad-50:#fdeaea; --info:#1f6fd1; --info-50:#e6f0fd;
+  --wave:#e5737a; --star:#c0121d; --haze:#d0131f0d;
+  --sh:0 1px 3px #27224f09; --sh2:0 14px 54px #2e215422,0 3px 10px #27224f09;
+}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+html,body {margin:0;background:var(--bg);color:var(--text)}
+body,button,input,select,textarea {font:400 var(--base)/1.5 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.012em;font-feature-settings:"cv01","ss03"}
+body {-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+button,a,input,select,textarea,summary {touch-action:manipulation}
+button {color:inherit;cursor:pointer;padding:0;border:0;background:none;text-align:inherit}
+button,a,.btn,input,textarea,select {transition:color var(--quick),background-color var(--quick),border-color var(--quick),box-shadow var(--quick),transform var(--quick) var(--ease)}
+button:disabled,.btn:disabled {cursor:not-allowed;opacity:.5;transform:none}
+a {color:var(--link);text-decoration:none}
+a:hover {text-decoration:underline}
+h1,h2,h3,p {margin:0}
+h1,h2,h3 {font-weight:640;line-height:1.24;letter-spacing:-.029em;text-wrap:balance}
+h1 {font-size:var(--xl);letter-spacing:-.04em}
+h2 {font-size:18px} h3 {font-size:var(--md)}
+b,strong {font-weight:600}
+::selection {background:var(--brand-100);color:var(--text)}
+svg:not(.wn):not(.sky) {flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible {outline:2px solid var(--focus);outline-offset:3px}
+input,select,textarea {
+  min-width:0;max-width:100%;width:100%;padding:10px 12px;border-radius:var(--r);
+  border:1px solid var(--line2);background:var(--bg);color:var(--text);
+}
+input[readonly] {color:var(--muted);background:var(--sub)}
+select,summary {cursor:pointer}
+/* every dropdown: our own arrow, inset from the right edge like the text is from the left */
+select {appearance:none;-webkit-appearance:none;padding-right:42px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:right 16px center!important;background-size:14px!important}
+select::-ms-expand {display:none}
+textarea {resize:vertical;vertical-align:top;line-height:1.6}
+input::placeholder,textarea::placeholder {color:var(--faint);opacity:1}
+input:focus:not([type="checkbox"]),textarea:focus,select:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--brand-50)}
+input[type=checkbox] {appearance:none;flex:none;display:inline-grid;place-items:center;width:16px;height:16px;margin:0;border-radius:5px;border:1.4px solid var(--edge);padding:0;background:transparent;cursor:pointer}
+input[type=checkbox]:is(:checked,:indeterminate) {background:var(--brand);border-color:var(--brand)}
+input[type=checkbox]:checked:after {content:"";width:4px;height:8px;border:solid white;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg)}
+input[type=checkbox]:indeterminate:after {content:"";width:8px;height:2px;background:white}
+.btn,.iconbtn {
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:39px;padding:0 14px;
+  font-size:var(--sm);line-height:1.25;font-weight:550;border:1px solid var(--line2);border-radius:var(--r);
+  background:var(--surface);color:var(--text);box-shadow:var(--sh);cursor:pointer;white-space:nowrap;
+}
+.btn.sm {min-height:33px;padding:0 11px;gap:6px;font-size:var(--sm);border-radius:999px}
+.btn svg:not(.wn) {width:16px;height:16px}
+.iconbtn,.btn.ghost {background:transparent;color:var(--muted);box-shadow:none;border-color:transparent}
+.iconbtn {width:34px;min-height:34px;flex:none;padding:0;border-radius:999px}
+.btn:hover:not(:disabled),.iconbtn:hover:not(:disabled) {color:var(--text);background:var(--raise);text-decoration:none}
+.btn:active:not(:disabled),.iconbtn:active:not(:disabled) {transform:scale(.98)}
+.btn.primary {background:linear-gradient(180deg,#ffffff0f,transparent),var(--brand);border-color:transparent;color:#fff;box-shadow:inset 0 1px 0 #ffffff26,0 2px 6px #37148825}
+.btn.primary:hover:not(:disabled) {background-color:var(--brand-h);color:white}
+.btn.danger,.danger {color:var(--bad)}
+.btn.danger:hover:not(:disabled) {color:var(--bad);background:var(--bad-50)}
+.btn.destructive {background:#b52943;color:white}
+.btn.destructive:hover:not(:disabled) {background:#9c1b34;color:white}
+.m {color:var(--muted)}
+.sr {position:absolute!important;width:1px!important;height:1px!important;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+.spin {display:inline-block;flex:none;width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+.sky {position:absolute;pointer-events:none;user-select:none;width:100%;height:100%;inset:0;overflow:hidden}
+@keyframes spin {to {transform:rotate(1turn)}}
+@keyframes rise {from {opacity:0;transform:translateY(5px);filter:blur(3px)}}
+@keyframes pop {from {opacity:0;transform:scale(.98);filter:blur(3px)}}
+@keyframes slideL {from {opacity:0;transform:translateX(12px);filter:blur(2px)}}
+@keyframes slideR {from {opacity:0;transform:translateX(-12px);filter:blur(2px)}}
+@keyframes ind {from {transform:translateX(-100%)}to {transform:translateX(260%)}}
+@media(max-width:650px){
+  :root {--xl:25px;--lg:19px}
+  input,select,textarea {font-size:16px}
+  .btn,.iconbtn,.btn.sm {min-height:42px}
+  .iconbtn {width:40px}
+}
+@media(forced-colors:active){input[type=checkbox]{appearance:auto}.btn,.iconbtn{border:1px solid ButtonText}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+/* Wordmark: "nex" in bright purple with a hand-drawn arch n, "Spark" in white. Used everywhere the logo appears. */
+.wm{font-family:"Inter",sans-serif;font-weight:var(--w-semi);font-size:20px;letter-spacing:-.02em;color:#fff;-webkit-text-fill-color:currentColor;white-space:nowrap}
+.wm>span{color:#ff2a36;color:color(display-p3 1 .16 .2);text-shadow:0 0 14px #ff2a3666}
+:root[data-theme=light] .wm{color:var(--text)}
+.wm .wn{width:.462em;height:.55em;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;fill:none;vertical-align:0;margin:0 .03em 0 .01em}
+
+textarea{border-radius:14px}
+
+/* Title Case is applied by /static/titlecase.js (small words stay lowercase); data is never changed */
+:is(#jobTitle,.gh,.drop h3,#wdrop h3,.who h3) {text-transform:none}
+:is(.btn,.tabs button) :is(kbd,.cnt) {text-transform:none}
+/* Title Case for labels and short UI text; never for descriptions or user data */
+/* data shown inside a label or heading (an email, a key, a file name) keeps its own spelling */
+:is(h1,h2,h3,label,dt,.badge,.chip) :is(b,code,.raw),.raw {text-transform:none}
+/* table headers are labels too; the hint line inside a file drop box is a sentence */
+.drop p {text-transform:none}
+
+select{width:auto;max-width:100%;min-width:0;text-overflow:ellipsis}
+.field select,.grid2 select,.grid3 select{width:100%}
+select{min-height:43px}

@@ -1,0 +1,23 @@
+# secrets, personal data and local state never go into git
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.db
+data/
+output/
+config.yaml
+config.yaml.*
+answers.yaml
+answers.yaml.*
+master_resume.json
+progress.json
+run.json
+run.log
+.venv/
+__pycache__/
+*.pre-*
+*.bak
+*.bak*
+.DS_Store
+docker-compose.override.yml

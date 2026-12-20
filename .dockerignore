@@ -1,0 +1,21 @@
+# personal data and secrets never go into the image
+.env
+.env.*
+!.env.example
+*.db
+data/
+output/
+state.db
+config.yaml
+config.yaml.bak*
+answers.yaml
+answers.yaml.bak
+master_resume.json
+*.bak
+progress.json
+run.json
+run.log
+.venv/
+__pycache__/
+.env.production
+docker-compose.override.yml
