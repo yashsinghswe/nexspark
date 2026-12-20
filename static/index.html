@@ -743,6 +743,11 @@ dialog.filters[open] {display:flex;flex-direction:column;width:min(510px,calc(10
 .tag>span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tag button {display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:var(--muted);font-size:15px;line-height:1}
 .tag button:hover {background:var(--line2);color:var(--text)}
+.tag.more {display:none}
+.tagbox.open .tag.more {display:inline-flex}
+.tagbox.open .tag-more {display:none}
+.tag-more {min-height:30px;padding:0 12px;border-radius:999px;border:1px dashed var(--line2);font-size:13px;color:var(--muted)}
+.tag-more:hover {color:var(--text);border-color:var(--edge)}
 .tagbox input {flex:1;min-width:140px;border:0!important;background:transparent!important;box-shadow:none!important;padding:4px 6px!important;min-height:30px;outline:none}
 .tip-i {position:relative;display:inline-grid;place-items:center;width:17px;height:17px;margin-left:6px;border-radius:50%;border:1px solid var(--line2);color:var(--muted);font:600 10.5px/1 "Inter",sans-serif;cursor:help;vertical-align:1px;text-transform:none}
 .tip-i:hover,.tip-i:focus-visible,.tip-i.open {color:var(--text);border-color:var(--edge);outline:none}
@@ -1107,7 +1112,7 @@ dialog.wide-dlg {width:min(680px,94vw);max-width:none}
 .ajgrid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
 .ajgrid .ajfull {grid-column:1/-1}
 .ajgrid .m:empty {display:none}
-@media(max-width:600px){.ajgrid {grid-template-columns:minmax(0,1fr)}#addJobBtn span {display:none}}
+@media(max-width:600px){.nspref span {display:none}.ajgrid {grid-template-columns:minmax(0,1fr)}#addJobBtn span {display:none}}
 @media(max-width:600px){.alert-pop {position:fixed;top:64px;left:12px;right:12px;width:auto;max-width:none}}
 </style>
 </head>
@@ -1263,10 +1268,11 @@ const card=(t,d,body,foot="",right="")=>`<section class="card"><div class="hd"><
 const tip=t=>`<span class="tip-i" tabindex="0" role="button" aria-label="${e(t)}" data-tip="${e(t)}" onclick="event.preventDefault();event.stopPropagation();this.classList.toggle('open')" onblur="this.classList.remove('open')">i</span>`;
 // a list setting as capsules, each with a ×; type and press Enter to add (a pasted list is split by line)
 function tagField(id,items,ph,opts={}){
-  const chips=(items||[]).map(t=>tagChip(t)).join("");
-  return `<div class="tagbox" id="${id}" data-lower="${opts.lower?1:""}" onclick="if(event.target===this)this.querySelector('input').focus()">${chips}<input aria-label="${e(ph)}" placeholder="${e(ph)}" onkeydown="tagKey(event,this)" onpaste="tagPaste(event,this)" onblur="tagAdd(this)"></div>`;
+  const L=items||[],m=opts.fold&&L.length?1:0;
+  const chips=L.map(t=>tagChip(t,m)).join("")+(m?`<button type="button" class="tag-more" onclick="this.parentNode.classList.add('open')">${L.length} ${L.length>1?opts.fold[1]:opts.fold[0]}</button>`:"");
+  return `<div class="tagbox${m?"":" open"}" id="${id}" data-lower="${opts.lower?1:""}" onclick="if(event.target===this)this.querySelector('input').focus()" onfocusin="this.classList.add('open')">${chips}<input aria-label="${e(ph)}" placeholder="${e(ph)}" onkeydown="tagKey(event,this)" onpaste="tagPaste(event,this)" onblur="tagAdd(this)"></div>`;
 }
-const tagChip=t=>`<span class="tag"><span class="raw">${e(t)}</span><button type="button" aria-label="Remove ${e(t)}" onclick="this.parentNode.remove()">×</button></span>`;
+const tagChip=(t,more)=>`<span class="tag${more?" more":""}"><span class="raw">${e(t)}</span><button type="button" aria-label="Remove ${e(t)}" onclick="this.parentNode.remove()">×</button></span>`;
 function tagAdd(inp,text=inp.value){
   const box=inp.parentNode,have=tags(box.id,false).map(x=>x.toLowerCase());
   for(let t of String(text).split(/\n/).map(x=>x.trim()).filter(Boolean)){
@@ -1950,6 +1956,15 @@ async function newSearch(){
   const shared=!ME.is_admin||ME.shared_apify&&!a.token_set;
   const q=a.searchQueries||[];
   let items=(await api("/api/schedule")).items||[];
+  const QL={q:[...q],l:[...(a.locations||[])]};
+  const CF=await api("/api/file/config").catch(()=>null),PF=CF?.profile||{};
+  const EX={min:PF.min_years_required??"",max:PF.max_years_required??""};
+  const readEX=()=>{if($("#nsymin")){EX.min=$("#nsymin").value;EX.max=$("#nsymax").value}};
+  const saveEX=async()=>{readEX();const n=x=>x===""?null:+x;
+    if(!CF||(n(EX.min)===(PF.min_years_required??null)&&n(EX.max)===(PF.max_years_required??null)))return true;
+    const c=structuredClone(CF);c.profile={...(c.profile||{}),min_years_required:n(EX.min),max_years_required:n(EX.max)};
+    const r=await api("/api/file/config",c).catch(()=>({ok:false}));return r.ok!==false};
+  const readQL=()=>{if($("#nsq")){QL.q=tags("nsq");QL.l=tags("nsl")}};
   let F={postedWithin:a.postedWithin||"week",workType:a.workType||"any",maxJobs:a.maxJobs||200};
   let mode="run",edit=null,sel,tm,view,rep="once";
   const REP=[["once","Once"],["daily","Every Day"],["weekdays","Every Weekday"],["weekly","Every Week"]];
@@ -1964,21 +1979,25 @@ async function newSearch(){
   const setWhen=t=>{const t0=new Date(t);sel=new Date(t0);sel.setHours(0,0,0,0);view=new Date(sel.getFullYear(),sel.getMonth(),1);
     tm=t0.getHours()*60+Math.ceil(t0.getMinutes()/15)*15;if(tm>=1440)tm=1425};
   const when=()=>{const x=new Date(sel);x.setHours(0,tm,0,0);return x};
-  const filtersHtml=()=>`<div class="grid3" id="nsf">${fieldH("Posted within",`<select id="nsp">${opt([["24h","Last 24 Hours"],["week","Last Week"],["month","Last Month"]],F.postedWithin)}</select>`)}
+  const filtersHtml=()=>`<div class="grid2" id="nsf">${fieldH("Posted within",`<select id="nsp">${opt([["24h","Last 24 Hours"],["week","Last Week"],["month","Last Month"]],F.postedWithin)}</select>`)}
      ${fieldH("Work type",`<select id="nsw">${opt([["any","Any"],["remote","Remote"],["hybrid","Hybrid"],["onsite","On-Site"]],F.workType)}</select>`,"LinkedIn treats this as a preference, not a strict filter")}
+     ${fieldH("Years of experience",`<div class="drange" style="margin-top:0"><input id="nsymin" type="number" min="0" value="${EX.min}" placeholder="Min" aria-label="Minimum years"><span>to</span><input id="nsymax" type="number" min="0" value="${EX.max}" placeholder="Max" aria-label="Maximum years"></div>`)}
      ${fieldH("Jobs per search",`<input id="nsn" type="number" min="20" max="1000" step="10" value="${F.maxJobs}">`,shared?"How many postings to look at":`<span id="nsh">About $${(F.maxJobs/1000).toFixed(2)} of Apify credit</span>`)}</div>`;
   const tabs=()=>`<div class="nstabs"><button type="button" data-m="sched" class="${mode=="sched"?"on":""}">${edit?"Edit Schedule":"Schedule"}</button><button type="button" data-m="list" class="${mode=="list"?"on":""}">Scheduled (${items.length})</button></div>`;
   const render=()=>{
     $("#nserr").textContent="";
-    const intro=`<p class="m" style="margin-bottom:16px">Searching for ${e(q.slice(0,3).join(", ")||"your saved job titles")}${q.length>3?" and more":""}. Change titles and locations in Settings.</p>`;
+    const intro=`<div class="grid2">${fieldH("Job titles",tagField("nsq",QL.q,"Add a job title",{fold:["Title","Titles"]}))}${fieldH("Locations",tagField("nsl",QL.l,"Add a location",{fold:["Location","Locations"]}))}</div>`;
     if(mode=="run"){
       $("#nsbody").innerHTML=intro+filtersHtml();
-      ft.innerHTML=cancelBtn+`<button class="btn" id="nsclk" aria-label="Schedule search" title="Schedule search">${ic("clock")}</button><button class="btn primary" id="nsgo">${ic("radar")}Run search</button>`;
-      $("#nsclk").onclick=()=>{readF();edit=null;rep="once";setWhen(Date.now()+3600e3);mode="sched";render()};
+      ft.innerHTML=`<a class="btn ghost nspref" href="#settings/preferences" aria-label="All Preferences" title="All Preferences" onclick="$('#modal').close()">${ic("sliders")}<span>All Preferences</span></a><span class="sp"></span>`+cancelBtn+`<button class="btn" id="nsclk" aria-label="Schedule search" title="Schedule search">${ic("clock")}</button><button class="btn primary" id="nsgo">${ic("radar")}Run search</button>`;
+      $("#nsclk").onclick=()=>{readF();readQL();readEX();edit=null;rep="once";setWhen(Date.now()+3600e3);mode="sched";render()};
       $("#nsgo").onclick=async()=>{
-        readF();$("#nsgo").disabled=true;
+        readF();readQL();
+        if(!QL.q.length){$("#nserr").textContent="Add at least one job title.";return}
+        $("#nsgo").disabled=true;
+        if(!await saveEX()){$("#nserr").textContent="Couldn’t save the experience range.";$("#nsgo").disabled=false;return}
         const {token,token_set,...rest}=a;
-        const r=await api("/api/settings",{...rest,...F,fetchJobDetails:true});
+        const r=await api("/api/settings",{...rest,...F,searchQueries:QL.q,locations:QL.l,fetchJobDetails:true});
         if(r.ok===false){$("#nserr").textContent=r.msg;$("#nsgo").disabled=false;return}
         d.close();await start(false);
       };
@@ -1997,6 +2016,8 @@ async function newSearch(){
       $("#nssave").onclick=async()=>{
         readF();const at=when().getTime()/1000;
         $("#nssave").disabled=true;
+        await saveEX();
+        if(QL.q.length&&(QL.q.join("|")!==q.join("|")||QL.l.join("|")!==(a.locations||[]).join("|"))){const {token,token_set,...rest}=a;await api("/api/settings",{...rest,searchQueries:QL.q,locations:QL.l,fetchJobDetails:true})}
         rep=$("#nsrep").value;
         const r=await api("/api/schedule",{at,...F,repeat:rep,tz:new Date().getTimezoneOffset(),...(edit?{id:edit.id}:{})});
         if(r.ok===false){$("#nserr").textContent=r.msg;$("#nssave").disabled=false;return}
@@ -2005,8 +2026,8 @@ async function newSearch(){
         if(edit){edit=null;mode="list";render()}else d.close();
       };
     }
-    d.querySelectorAll(".nstabs [data-m]").forEach(b=>b.onclick=()=>{readF();if(b.dataset.m=="sched"&&!edit){rep="once";setWhen(Date.now()+3600e3)}mode=b.dataset.m;render()});
-    if($("#nsback"))$("#nsback").onclick=()=>{readF();if(edit){edit=null;mode="list"}else mode="run";render()};
+    d.querySelectorAll(".nstabs [data-m]").forEach(b=>b.onclick=()=>{readF();readEX();if(b.dataset.m=="sched"&&!edit){rep="once";setWhen(Date.now()+3600e3)}mode=b.dataset.m;render()});
+    if($("#nsback"))$("#nsback").onclick=()=>{readF();readEX();if(edit){edit=null;mode="list"}else mode="run";render()};
     if($("#nsn"))$("#nsn").oninput=()=>{if($("#nsh"))$("#nsh").textContent="About $"+((+$("#nsn").value||0)/1000).toFixed(2)+" of Apify credit"};
   };
   const place=(btn,pop)=>{if(pop.hidden)return;const r=btn.getBoundingClientRect(),h=pop.offsetHeight;
@@ -3253,7 +3274,7 @@ async function prefsTab(){const tick=renderId;const pair=await Promise.all([api(
  card("Filters","These rules run before scoring, so skipped jobs use no AI.",`<div class="grid2">
    ${fieldH("Title must include one of"+tip("A job is kept only if its title has at least one of these words. Leave empty to allow any title."),tagField("fi",F.title_include,"Add a word",{lower:1}))}
    ${fieldH("Skip titles containing"+tip("Jobs whose title has any of these words are skipped, e.g. senior, manager, intern."),tagField("fx",F.title_exclude,"Add a word",{lower:1}))}</div>
-  <div class="grid2">${fieldH("Max years of experience required"+tip("Skip jobs that ask for more years than this. Leave empty for no limit."),`<input id="fy" type="number" min="0" value="${P.max_years_required??""}" placeholder="No limit">`)}
+  <div class="grid2">${fieldH("Years of experience required"+tip("Skip jobs that ask for fewer years than the minimum or more than the maximum. Leave either empty for no limit."),`<div class="drange" style="margin-top:0"><input id="fymin" type="number" min="0" value="${P.min_years_required??""}" placeholder="Min" aria-label="Minimum years"><span>to</span><input id="fy" type="number" min="0" value="${P.max_years_required??""}" placeholder="Max" aria-label="Maximum years"></div>`)}
    ${fieldH("Max posting age (days)"+tip("Skip jobs older than this many days. Leave empty for no limit."),`<input id="fa" type="number" min="1" value="${F.max_age_days??""}" placeholder="No limit">`)}</div>
   <div class="grid2">${fieldH("Only these locations"+tip("If set, jobs elsewhere are skipped. Leave empty to allow any location."),tagField("fl",P.locations_ok,"Add a location",{lower:1}))}
    ${fieldH("Preferred locations"+tip("Jobs here are marked with a pin in Jobs and can be sorted to the top."),tagField("fp",P.priority_locations,"Add a location",{lower:1}))}</div>
@@ -3267,7 +3288,7 @@ window.savePrefs=b=>busy(b,async()=>{
  for(const el of $$('#sv input[type="number"]'))if(!el.reportValidity())return;
  const c=structuredClone(ED.config),P=c.profile??={},F=c.filters??={},num=x=>x===""?null:+x;
  F.title_include=tags("fi");F.title_exclude=tags("fx");F.max_age_days=num($("#fa").value);
- P.max_years_required=num($("#fy").value);P.locations_ok=tags("fl");P.priority_locations=tags("fp");P.dealbreakers=tags("fd");P.summary=$("#ps").value.trim();
+ P.max_years_required=num($("#fy").value);P.min_years_required=num($("#fymin").value);P.locations_ok=tags("fl");P.priority_locations=tags("fp");P.dealbreakers=tags("fd");P.summary=$("#ps").value.trim();
  const n=Math.max(20,Math.min(1000,+$("#nn").value||200));
  const [r1,r2]=await Promise.all([api("/api/settings",{actor_id:AP.actor_id,searchQueries:tags("aq"),locations:tags("al"),postedWithin:$("#ap").value,workType:$("#aw").value,fetchJobDetails:true,maxJobs:n}),api("/api/file/config",c)]);
  if(r1.ok!==false)AP=r1;if(r2.ok)ED.config=c;const ok=r1.ok!==false&&!!r2.ok;toast(ok?"Preferences saved.":"Some changes couldn’t be saved. Check your settings and try again.",ok);await loadSetup();if(ok)prefsTab()});

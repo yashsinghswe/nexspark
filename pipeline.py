@@ -97,7 +97,8 @@ def years_required(text):
     pat = r"(\d{1,2})\s*\+?\s*(?:(?:-|to)\s*\d{1,2}\s*)?(?:years|yrs)"
     nums = [int(m.group(1)) for m in re.finditer(pat, t)
             if "experience" in t[m.end():m.end() + 45] or "experience" in t[max(0, m.start() - 45):m.start()]]
-    return min(nums) if nums else None
+    nums = [n for n in nums if n < 20]  # "over 25 years of experience" is about the company, not the role
+    return max(nums) if nums else None  # "2+ years of Python, 5+ years of experience" needs 5
 
 
 def age_days(posted):
@@ -132,6 +133,9 @@ def prefilter(j, recheck=False):
     y = years_required(j["description"])
     if y is not None and PROFILE.get("max_years_required") is not None and y > PROFILE["max_years_required"]:
         return f"needs {y}+ yrs"
+    mn = PROFILE.get("min_years_required")
+    if y is not None and mn and y < mn:
+        return f"below {mn} yrs"
     a = age_days(j["posted"])
     if not recheck and a is not None and f.get("max_age_days") and a > f["max_age_days"]:
         return "stale"

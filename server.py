@@ -772,6 +772,8 @@ def state():
                      "tailored": tailored(meta)})
     def why(st):
         r = st.split(":", 1)[1] if ":" in st else st
+        if r.startswith("below"):
+            return f"Asked for less experience than your minimum ({r.replace('below ', '')})."
         if r.startswith("needs"):
             return f"Asked for more experience than your limit ({r.replace('needs ', '')})."
         return {"title": "The title didn't match the job titles you're looking for.",
